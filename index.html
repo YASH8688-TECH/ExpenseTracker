@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker | Personal Finance Assistant</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ph-fill ph-wallet"></i>
+                <span>FinAssistant</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active">
+                    <i class="ph ph-squares-four"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="ph ph-list-dashes"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="ph ph-chart-pie"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+            <div class="theme-toggle">
+                <button id="darkModeToggle" class="btn-icon">
+                    <i class="ph ph-moon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1>Welcome back, <span class="highlight">User</span> 👋</h1>
+                    <p class="subtitle">Track smarter, spend wiser 💡</p>
+                </div>
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="searchInput" placeholder="Search transactions...">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Warnings/Alerts -->
+            <div id="budgetWarning" class="alert alert-warning hidden">
+                <i class="ph-fill ph-warning-circle"></i>
+                <p><strong>Warning:</strong> Your expenses have exceeded your income!</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card balance-card">
+                        <div class="card-header">
+                            <h3>Total Balance</h3>
+                            <i class="ph ph-wallet"></i>
+                        </div>
+                        <h2 id="totalBalance">₹0.00</h2>
+                        <div class="budget-progress">
+                            <div class="progress-labels">
+                                <span>Monthly Budget</span>
+                                <span id="budgetPercentage">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="progressBar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card income-card">
+                        <div class="card-header">
+                            <h3>Total Income</h3>
+                            <div class="icon-wrap success">
+                                <i class="ph ph-arrow-down-left"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalIncome" class="text-success">₹0.00</h2>
+                    </div>
+
+                    <div class="card expense-card">
+                        <div class="card-header">
+                            <h3>Total Expense</h3>
+                            <div class="icon-wrap danger">
+                                <i class="ph ph-arrow-up-right"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalExpense" class="text-danger">₹0.00</h2>
+                    </div>
+                </div>
+
+                <!-- Add Transaction Form -->
+                <div class="card add-transaction-card">
+                    <h3>Add Transaction</h3>
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label>Type</label>
+                            <div class="type-toggle">
+                                <input type="radio" id="typeExpense" name="type" value="expense" checked>
+                                <label for="typeExpense" class="type-btn danger-btn">Expense</label>
+                                
+                                <input type="radio" id="typeIncome" name="type" value="income">
+                                <label for="typeIncome" class="type-btn success-btn">Income</label>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount">Amount</label>
+                                <div class="input-with-icon">
+                                    <i>₹</i>
+                                    <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <input type="date" id="date" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="" disabled selected>Select category</option>
+                                <option value="Food">🍔 Food & Dining</option>
+                                <option value="Travel">🚗 Travel</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">🧾 Bills & Utils</option>
+                                <option value="Entertainment">🎬 Entertainment</option>
+                                <option value="Health">💊 Health</option>
+                                <option value="Salary">💰 Salary</option>
+                                <option value="Other">✨ Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <input type="text" id="notes" placeholder="What was this for?">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Add Transaction</button>
+                    </form>
+                </div>
+
+                <!-- Chart -->
+                <div class="card chart-card">
+                    <h3>Expense Breakdown</h3>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Transaction List -->
+                <div class="card transactions-card">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <div class="filters">
+                            <select id="filterCategory" class="small-select">
+                                <option value="All">All Categories</option>
+                                <option value="Food">Food & Dining</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills & Utils</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Health">Health</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="transactions-list" id="transactionList">
+                        <!-- Transactions will be injected here via JS -->
+                        <div class="empty-state">
+                            <i class="ph ph-receipt"></i>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JS -->
+    <script src="app.js"></script>
+</body>
+</html>
